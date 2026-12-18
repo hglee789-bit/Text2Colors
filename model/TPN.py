@@ -20,7 +20,7 @@ class CA_NET(nn.Module):
 
     def reparametrize(self, mu, logvar):
         std = logvar.mul(0.5).exp_()
-        eps = torch.cuda.FloatTensor(std.size()).normal_(0.0, 1)
+        eps = torch.randn_like(std)
         return eps * std + mu
 
     def forward(self, text_embedding):
@@ -103,7 +103,12 @@ class Attn(nn.Module):
     def forward(self, hidden, encoder_outputs, each_size):
         seq_len = encoder_outputs.size(0)
         batch_size = encoder_outputs.size(1)
-        attn_energies = torch.zeros(seq_len,batch_size,1).cuda()
+        attn_energies = torch.zeros(
+    seq_len,
+    batch_size,
+    1,
+    device=encoder_outputs.device
+)
 
         for i in range(seq_len):
             attn_energies[i] = self.score(hidden, encoder_outputs[i])
